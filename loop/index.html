@@ -26,6 +26,8 @@
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <link rel="stylesheet" href="css/main2.css">
+    <!-- 클래스 신청 모달 (추가) -->
+    <link rel="stylesheet" href="css/apply-modal.css">
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.js"></script>
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
@@ -1211,6 +1213,216 @@ slider.addEventListener('mousemove', (e) => {
     }
     </script>
     
+
+    <!-- ==========================================================
+         클래스 신청 모달 (추가)
+         - 스타일: css/apply-modal.css / 동작: js/apply-modal.js
+    =========================================================== -->
+    <div class="apply-modal" id="applyModal" aria-hidden="true">
+        <div class="apply-dim" data-apply-close></div>
+
+        <div class="apply-dialog" role="dialog" aria-modal="true" aria-labelledby="applyTitle" tabindex="-1">
+            <div class="apply-head">
+                <div class="apply-head-txt">
+                    <button type="button" class="apply-back" aria-label="클래스 다시 선택">←</button>
+                    <div>
+                        <p class="apply-label">CLASS APPLY</p>
+                        <h2 class="apply-title" id="applyTitle">신청할 클래스를 선택해 주세요</h2>
+                    </div>
+                </div>
+                <button type="button" class="apply-close" data-apply-close aria-label="닫기"></button>
+            </div>
+
+            <div class="apply-body">
+
+                <!-- STEP 1 : 클래스 선택 (상단 메뉴 '클래스신청'으로 열었을 때) -->
+                <section class="apply-step" data-step="select">
+                    <p class="apply-select-des">LOOP RUN CLUB 4기 · 목표에 맞는 클래스를 골라주세요.</p>
+                    <ul class="apply-class-list">
+                        <li>
+                            <button type="button" class="apply-class-btn" data-class="seoul-full">
+                                <span>
+                                    <strong class="apply-class-name">SEOUL FULL</strong>
+                                    <span class="apply-class-des">12주 풀코스 집중 훈련</span>
+                                </span>
+                                <span class="apply-class-day">신청하기 →</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="apply-class-btn" data-class="seoul-half">
+                                <span>
+                                    <strong class="apply-class-name">SEOUL HALF + 10K</strong>
+                                    <span class="apply-class-des">하프 및 10K 스피드 훈련</span>
+                                </span>
+                                <span class="apply-class-day">신청하기 →</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="apply-class-btn" data-class="busan">
+                                <span>
+                                    <strong class="apply-class-name">BUSAN 통합</strong>
+                                    <span class="apply-class-des">부산지역 통합 클래스</span>
+                                </span>
+                                <span class="apply-class-day">신청하기 →</span>
+                            </button>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- STEP 2 : 신청서 -->
+                <section class="apply-step" data-step="form">
+                    <span class="apply-chosen">SEOUL FULL</span>
+
+                    <div class="apply-notice">
+                        <p class="apply-notice-eyebrow">LOOP RUN CLUB CHAPTER 4</p>
+                        <h3 class="apply-notice-tit">
+                            WELL, LESS.
+                            <span>THE WINTER RUNNING PROJECT ❄️</span>
+                        </h3>
+                        <p class="apply-notice-recruit">[ LOOP RUN CLUB 4기 모집 안내 ]</p>
+                        <p class="apply-notice-period"><b>신청기간</b> 2026/11/17 - 선착순 마감</p>
+                    </div>
+
+                    <ul class="apply-info">
+                        <li class="apply-info-item is-wide">
+                            <p class="apply-info-tit">PROGRAM</p>
+                            <p><strong>2027 봄 마라톤 대비 프로그램</strong></p>
+                            <p>프리시즌 3주 + 정규 훈련 12주</p>
+                        </li>
+                        <li class="apply-info-item">
+                            <p class="apply-info-tit">SEOUL</p>
+                            <p><strong>매주 일요일 07:30</strong></p>
+                        </li>
+                        <li class="apply-info-item">
+                            <p class="apply-info-tit">BUSAN</p>
+                            <p><strong>매주 수요일 19:30</strong></p>
+                        </li>
+                        <li class="apply-info-item is-wide">
+                            <p class="apply-info-tit">TRAINING GROUP</p>
+                            <ul class="apply-info-list">
+                                <li><span class="apply-group">FOUNDATION</span>기초 체력 및 러닝 습관 형성</li>
+                                <li><span class="apply-group">BUILD</span>지구력 향상 및 장거리 적응</li>
+                                <li><span class="apply-group">PERFORMANCE</span>레이스 대비 및 기록 향상</li>
+                            </ul>
+                        </li>
+                        <li class="apply-info-item is-wide">
+                            <p class="apply-info-tit">BENEFITS</p>
+                            <ul class="apply-info-list is-check">
+                                <li>수준별 전문 그룹 코칭</li>
+                                <li>단계별 훈련 커리큘럼</li>
+                                <li>주차별 훈련 과제</li>
+                                <li>전문 포토작가의 훈련 현장 촬영</li>
+                                <li>참가자 전용 LOOP 시즌 패키지</li>
+                            </ul>
+                        </li>
+                        <li class="apply-info-item is-wide">
+                            <p class="apply-info-tit">PRICE</p>
+                            <p class="apply-price">385,000원<small>서울·부산 동일</small></p>
+                        </li>
+                    </ul>
+
+                    <p class="apply-caution">※ 신청 전 프로그램 상세 내용 및 유의사항을 반드시 확인해 주세요.</p>
+
+                    <hr class="apply-divider">
+
+                    <form id="applyForm" novalidate>
+                        <input type="hidden" name="class" value="">
+                        <h3 class="apply-form-tit">신청자 정보 <small><b>*</b> 필수 입력</small></h3>
+
+                        <div class="apply-fields">
+                            <div class="apply-field" data-field="name">
+                                <label class="apply-field-label" for="applyName">성함<b>*</b></label>
+                                <input class="apply-input" id="applyName" name="name" type="text" placeholder="예) 홍길동" autocomplete="name">
+                                <p class="apply-error">성함을 입력해 주세요.</p>
+                            </div>
+
+                            <fieldset class="apply-field" data-field="gender">
+                                <legend class="apply-field-label">성별<b>*</b></legend>
+                                <div class="apply-chips">
+                                    <label class="apply-chip"><input type="radio" name="gender" value="남성"><span>남성</span></label>
+                                    <label class="apply-chip"><input type="radio" name="gender" value="여성"><span>여성</span></label>
+                                </div>
+                                <p class="apply-error">성별을 선택해 주세요.</p>
+                            </fieldset>
+
+                            <div class="apply-field" data-field="birth">
+                                <label class="apply-field-label" for="applyBirth">생년월일<b>*</b></label>
+                                <input class="apply-input" id="applyBirth" name="birth" type="text" inputmode="numeric" maxlength="6" placeholder="예) 980123">
+                                <p class="apply-error">생년월일 6자리를 입력해 주세요.</p>
+                            </div>
+
+                            <div class="apply-field" data-field="phone">
+                                <label class="apply-field-label" for="applyPhone">연락처<b>*</b></label>
+                                <input class="apply-input" id="applyPhone" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="예) 01012341234" autocomplete="tel">
+                                <p class="apply-error">숫자만 입력해 주세요. (예: 01012341234)</p>
+                            </div>
+
+                            <fieldset class="apply-field is-wide" data-field="size">
+                                <legend class="apply-field-label">상의 사이즈<b>*</b></legend>
+                                <div class="apply-chips">
+                                    <label class="apply-chip"><input type="radio" name="size" value="S"><span>S</span></label>
+                                    <label class="apply-chip"><input type="radio" name="size" value="M"><span>M</span></label>
+                                    <label class="apply-chip"><input type="radio" name="size" value="L"><span>L</span></label>
+                                    <label class="apply-chip"><input type="radio" name="size" value="XL"><span>XL</span></label>
+                                    <label class="apply-chip"><input type="radio" name="size" value="2XL"><span>2XL</span></label>
+                                </div>
+                                <p class="apply-hint is-point">사이즈 선택 후 변경은 불가하오니 신중한 선택 부탁드리겠습니다.</p>
+                                <p class="apply-error">상의 사이즈를 선택해 주세요.</p>
+                            </fieldset>
+
+                            <div class="apply-field is-wide" data-field="insta">
+                                <label class="apply-field-label" for="applyInsta">인스타그램 ID<b>*</b></label>
+                                <input class="apply-input" id="applyInsta" name="insta" type="text" placeholder="@instagram_id" autocapitalize="off" spellcheck="false">
+                                <p class="apply-hint">@Teamloop_official / 팀루프 공식 계정 팔로우 필수</p>
+                                <p class="apply-error">인스타그램 ID를 확인해 주세요.</p>
+                            </div>
+
+                            <div class="apply-field is-wide" data-field="receipt">
+                                <label class="apply-field-label" for="applyReceipt">현금영수증 발행 정보</label>
+                                <input class="apply-input" id="applyReceipt" name="receipt" type="text" inputmode="numeric" placeholder="휴대폰번호 또는 사업자 등록번호">
+                                <p class="apply-hint">개인: 휴대폰번호 / 사업자: 사업자 등록번호</p>
+                            </div>
+                        </div>
+
+                        <label class="apply-agree">
+                            <input type="checkbox" name="agree">
+                            <span class="apply-check" aria-hidden="true"></span>
+                            <span>신청 및 안내를 위한 개인정보(성함, 성별, 생년월일, 연락처, 인스타그램 ID) 수집·이용에 동의합니다. (필수)</span>
+                        </label>
+
+                        <div class="apply-actions">
+                            <button type="button" class="apply-btn apply-btn-secondary" data-apply-close>취소</button>
+                            <button type="submit" class="apply-btn apply-btn-primary">신청하기</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- STEP 3 : 완료 -->
+                <section class="apply-step" data-step="done">
+                    <div class="apply-done">
+                        <div class="apply-done-icon" aria-hidden="true"></div>
+                        <p class="apply-done-tit">LOOP RUN CLUB 4기 신청 완료</p>
+                        <p class="apply-done-des">입력하신 연락처로 입금 및 상세 안내를 드릴 예정입니다.</p>
+                        <dl class="apply-done-summary"></dl>
+                        <div class="apply-actions">
+                            <button type="button" class="apply-btn apply-btn-primary" data-apply-close>확인</button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+    <script src="js/apply-modal.js"></script>
+
+</body>
+<script>
+    AOS.init({
+        duration: 1000,
+        delay: 200
+    });
+</script>
+</html>
 
 </body>
 <script>

@@ -1,0 +1,754 @@
+/* ==========================================================================
+   apply-modal.css
+   클래스 신청 모달 전용 스타일
+   - 모든 클래스는 .apply- 접두사를 사용해 기존 main2.css와 충돌하지 않도록 분리
+   - 컬러/라운드/그라디언트는 main2.css의 :root 토큰을 그대로 사용
+========================================================================== */
+
+/* 기존 클래스 카드: 클릭 가능 표시만 추가 (기존 스타일은 건드리지 않음) */
+.lineup-list .class-card {
+    cursor: pointer;
+}
+.lineup-list .class-card:focus-visible {
+    outline: 2px solid var(--color-pink-primary);
+    outline-offset: 4px;
+}
+
+/* 모달이 열려 있을 때 배경 스크롤 잠금 */
+html.apply-lock,
+html.apply-lock body {
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Overlay / Dialog
+-------------------------------------------------------------------------- */
+.apply-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000; /* header(999), chat-bot(999) 보다 위 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .3s ease, visibility .3s ease;
+    font-family: inherit;
+    color: var(--color-white);
+    line-height: 1.5;
+}
+.apply-modal *,
+.apply-modal *::before,
+.apply-modal *::after {
+    box-sizing: border-box;
+}
+.apply-modal.is-open {
+    visibility: visible;
+    opacity: 1;
+}
+.apply-dim {
+    position: absolute;
+    inset: 0;
+    background: var(--color-black-soft-opacity80);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+.apply-dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 720px;
+    max-height: calc(100dvh - 48px);
+    background: var(--color-black-soft);
+    border: 1px solid var(--color-white-opacity);
+    border-radius: var(--radius-20);
+    box-shadow: inset 0 2px 1px 0 rgba(255, 255, 255, 0.12), 0 30px 80px rgba(0, 0, 0, .6);
+    overflow: hidden;
+    transform: translateY(24px);
+    transition: transform .35s ease;
+}
+.apply-modal.is-open .apply-dialog {
+    transform: translateY(0);
+}
+/* 상단 그라디언트 라인 */
+.apply-dialog::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-pink-to-purple);
+    z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   Header
+-------------------------------------------------------------------------- */
+.apply-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--color-gray-600);
+    flex-shrink: 0;
+}
+.apply-head-txt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+.apply-back {
+    display: none;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-gray-600);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-gray-300);
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color .3s, color .3s;
+}
+.apply-back:hover {
+    border-color: var(--color-pink-primary);
+    color: var(--color-pink-primary);
+}
+.apply-modal.has-back .apply-back {
+    display: block;
+}
+.apply-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-pink-primary);
+}
+.apply-label::before {
+    content: "";
+    width: 20px;
+    height: 2px;
+    background: var(--color-pink-primary);
+}
+.apply-title {
+    margin-top: 8px;
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-white);
+}
+.apply-close {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: var(--radius-full);
+    background: var(--color-gray-700) url(../img/close.svg) no-repeat center / 16px;
+    cursor: pointer;
+    transition: background-color .3s;
+}
+.apply-close:hover {
+    background-color: var(--color-gray-600);
+}
+
+/* --------------------------------------------------------------------------
+   Body (scroll area) / Steps
+-------------------------------------------------------------------------- */
+.apply-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 28px 32px 32px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-600) transparent;
+}
+.apply-step {
+    display: none;
+}
+.apply-step.is-active {
+    display: block;
+    animation: applyFade .35s ease;
+}
+@keyframes applyFade {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------------------
+   Step 1 : Class select (기존 .class-card 톤 재사용)
+-------------------------------------------------------------------------- */
+.apply-select-des {
+    margin-bottom: 20px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-gray-400);
+}
+.apply-class-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.apply-class-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 24px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-20);
+    background-color: var(--color-pink-primary-opacity);
+    box-shadow: inset 0 2px 1px 0 rgba(255, 255, 255, 0.25);
+    color: var(--color-white);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .35s ease, transform .35s ease, border-color .35s ease;
+}
+/* JOIN LOOP 섹션 '클래스신청'(.faq-button:hover)과 같은 그라디언트 */
+.apply-class-btn:hover,
+.apply-class-btn:focus-visible {
+    background: var(--gradient-pink-to-purple);
+    border-color: transparent;
+    transform: translateY(-4px);
+    outline: none;
+}
+.apply-class-name {
+    display: flex;
+    align-items: center;
+    font-size: clamp(18px, 1.6vw, 22px);
+    font-weight: 700;
+}
+.apply-class-name::before {
+    content: "";
+    display: block;
+    flex-shrink: 0;
+    width: 30px;
+    height: 36px;
+    background: url(../img/solid_running.svg) no-repeat center / contain;
+}
+.apply-class-des {
+    display: block;
+    padding-left: 30px;
+    font-size: 15px;
+    color: var(--color-gray-300);
+}
+.apply-class-day {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    background: var(--color-black);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-gray-300);
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Step 2 : Notice
+-------------------------------------------------------------------------- */
+.apply-chosen {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    background: var(--color-pink-primary);
+    font-size: 14px;
+    font-weight: 700;
+}
+.apply-chosen::before {
+    content: "";
+    width: 16px;
+    height: 18px;
+    background: url(../img/solid_running.svg) no-repeat center / contain;
+}
+.apply-notice {
+    padding: 28px;
+    border-radius: var(--radius-20);
+    background: var(--gradient-fade-out);
+    box-shadow: inset 0 2px 1px 0 rgba(255, 255, 255, 0.15);
+}
+.apply-notice-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--color-gray-300);
+}
+.apply-notice-tit {
+    margin-top: 8px;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+.apply-notice-tit span {
+    display: block;
+    margin-top: 6px;
+    font-size: .62em;
+    font-weight: 700;
+    color: var(--color-gray-100);
+}
+.apply-notice-recruit {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-white-opacity);
+    font-size: 16px;
+    font-weight: 700;
+}
+.apply-notice-period {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--color-gray-200);
+}
+.apply-notice-period b {
+    color: var(--color-white);
+}
+
+.apply-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.apply-info-item {
+    padding: 20px;
+    border-radius: var(--radius-12);
+    background: var(--color-gray-800);
+    border: 1px solid var(--color-gray-700);
+}
+.apply-info-item.is-wide {
+    grid-column: 1 / -1;
+}
+.apply-info-tit {
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--color-pink-primary);
+}
+.apply-info-item p,
+.apply-info-item li {
+    font-size: 15px;
+    color: var(--color-gray-300);
+}
+.apply-info-item strong {
+    color: var(--color-white);
+}
+.apply-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.apply-info-list.is-check li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.apply-info-list.is-check li::before {
+    content: "";
+    flex-shrink: 0;
+    width: 16px;
+    height: 20px;
+    background: url(../img/lucide_check.svg) no-repeat center / contain;
+}
+.apply-group {
+    display: inline-block;
+    min-width: 118px;
+    font-weight: 700;
+    color: var(--color-white);
+}
+.apply-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--color-white);
+}
+.apply-price small {
+    margin-left: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-gray-400);
+}
+.apply-caution {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-8);
+    background: var(--color-pink-primary-opacity);
+    border-left: 3px solid var(--color-pink-primary);
+    font-size: 14px;
+    color: var(--color-gray-200);
+}
+
+/* --------------------------------------------------------------------------
+   Step 2 : Form
+-------------------------------------------------------------------------- */
+.apply-divider {
+    height: 1px;
+    margin: 32px 0 28px;
+    border: none;
+    background: var(--color-gray-600);
+}
+.apply-form-tit {
+    margin-bottom: 20px;
+    font-size: 20px;
+    font-weight: 700;
+}
+.apply-form-tit small {
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-gray-400);
+}
+.apply-form-tit small b {
+    color: var(--color-pink-primary);
+}
+.apply-fields {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 16px;
+}
+.apply-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+.apply-field.is-wide {
+    grid-column: 1 / -1;
+}
+.apply-field-label {
+    padding: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-gray-100);
+}
+.apply-field-label b {
+    margin-left: 2px;
+    color: var(--color-pink-primary);
+}
+.apply-input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border: 1px solid var(--color-gray-600);
+    border-radius: var(--radius-8);
+    background: var(--color-gray-800);
+    color: var(--color-white);
+    font: inherit;
+    font-size: 16px;
+    transition: border-color .3s, background-color .3s;
+}
+.apply-input::placeholder {
+    color: var(--color-gray-500);
+}
+.apply-input:hover {
+    border-color: var(--color-gray-500);
+}
+.apply-input:focus {
+    outline: none;
+    border-color: var(--color-pink-primary);
+    background: var(--color-gray-700);
+}
+.apply-hint {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-gray-500);
+}
+.apply-hint.is-point {
+    color: var(--color-pink-primary);
+}
+.apply-error {
+    display: none;
+    font-size: 13px;
+    color: #FF6B8A;
+}
+.apply-field.is-invalid .apply-input {
+    border-color: #FF6B8A;
+}
+.apply-field.is-invalid .apply-error {
+    display: block;
+}
+
+/* 선택형 칩 (성별 / 상의사이즈) */
+.apply-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.apply-chip {
+    position: relative;
+    flex: 1;
+    min-width: 56px;
+}
+.apply-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.apply-chip span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    padding: 0 12px;
+    border: 1px solid var(--color-gray-600);
+    border-radius: var(--radius-8);
+    background: var(--color-gray-800);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-gray-400);
+    cursor: pointer;
+    transition: all .25s;
+}
+.apply-chip:hover span {
+    border-color: var(--color-gray-500);
+    color: var(--color-white);
+}
+.apply-chip input:focus-visible + span {
+    outline: 2px solid var(--color-pink-primary);
+    outline-offset: 2px;
+}
+.apply-chip input:checked + span {
+    border-color: var(--color-pink-primary);
+    background: var(--color-pink-primary-opacity);
+    color: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--color-pink-primary);
+}
+.apply-field.is-invalid .apply-chip span {
+    border-color: #FF6B8A;
+}
+
+/* 개인정보 동의 */
+/* 주석(hint) 수준의 작은 동의 문구 */
+.apply-agree {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 24px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-gray-500);
+    cursor: pointer;
+}
+.apply-agree:hover {
+    color: var(--color-gray-400);
+}
+.apply-agree input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.apply-check {
+    position: relative;
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+    border: 1px solid var(--color-gray-500);
+    border-radius: var(--radius-2);
+    background: transparent;
+    transition: background-color .2s, border-color .2s;
+}
+.apply-check::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--color-white);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    opacity: 0;
+    transition: opacity .2s;
+}
+.apply-agree input:checked + .apply-check {
+    background: var(--color-pink-primary);
+    border-color: var(--color-pink-primary);
+}
+.apply-agree input:checked + .apply-check::after {
+    opacity: 1;
+}
+.apply-agree input:checked ~ span:last-child {
+    color: var(--color-gray-400);
+}
+.apply-agree input:focus-visible + .apply-check {
+    outline: 2px solid var(--color-pink-primary);
+    outline-offset: 2px;
+}
+.apply-agree.is-invalid {
+    color: #FF6B8A;
+}
+.apply-agree.is-invalid .apply-check {
+    border-color: #FF6B8A;
+}
+
+/* --------------------------------------------------------------------------
+   Footer buttons
+-------------------------------------------------------------------------- */
+.apply-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+}
+.apply-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60px;
+    padding: 18px 24px;
+    border: none;
+    border-radius: var(--radius-8);
+    font: inherit;
+    font-size: 17px;
+    line-height: 1.4;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .3s, transform .3s;
+}
+.apply-btn:hover {
+    transform: translateY(-2px);
+}
+.apply-btn-primary {
+    flex: 2;
+    background: var(--gradient-pink-to-purple);
+    color: var(--color-white);
+}
+.apply-btn-secondary {
+    background: var(--color-gray-700);
+    color: var(--color-gray-300);
+}
+
+/* --------------------------------------------------------------------------
+   Step 3 : Done
+-------------------------------------------------------------------------- */
+.apply-done {
+    padding: 32px 0 8px;
+    text-align: center;
+}
+.apply-done-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 24px;
+    border-radius: var(--radius-full);
+    background: var(--gradient-pink-to-purple) ;
+    position: relative;
+}
+.apply-done-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(../img/lucide_check.svg) no-repeat center / 30px;
+    filter: brightness(0) invert(1);
+}
+.apply-done-tit {
+    font-size: 24px;
+    font-weight: 800;
+}
+.apply-done-des {
+    margin-top: 12px;
+    font-size: 15px;
+    color: var(--color-gray-400);
+}
+.apply-done-summary {
+    margin: 24px auto 0;
+    max-width: 420px;
+    padding: 20px;
+    border-radius: var(--radius-12);
+    background: var(--color-gray-800);
+    text-align: left;
+    font-size: 14px;
+}
+.apply-done-summary div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    color: var(--color-gray-400);
+}
+.apply-done-summary dd {
+    margin: 0;
+    color: var(--color-white);
+    font-weight: 600;
+    text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+-------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+    .apply-modal {
+        padding: 0;
+        align-items: flex-end;
+    }
+    .apply-dialog {
+        max-width: none;
+        max-height: 92dvh;
+        border-radius: var(--radius-20) var(--radius-20) 0 0;
+        border-bottom: none;
+        transform: translateY(100%);
+    }
+    .apply-head {
+        padding: 24px 20px 16px;
+    }
+    .apply-body {
+        padding: 24px 20px 28px;
+    }
+}
+@media (max-width: 500px) {
+    .apply-info,
+    .apply-fields {
+        grid-template-columns: 1fr;
+    }
+    .apply-notice {
+        padding: 22px 20px;
+    }
+    .apply-class-btn {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .apply-class-day {
+        margin-left: 30px;
+    }
+    .apply-chip {
+        min-width: 48px;
+    }
+    .apply-actions {
+        flex-direction: column-reverse;
+    }
+    /* 세로 배치일 때 flex:1/2 가 높이를 0으로 줄이지 않도록 */
+    .apply-btn,
+    .apply-btn-primary {
+        flex: none;
+        width: 100%;
+    }
+}
